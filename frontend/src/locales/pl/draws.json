@@ -136,6 +136,14 @@
       "copyButton": "Kopiuj",
       "csvButton": "CSV"
     },
+    "error": {
+      "title": "Nie udało się wczytać wyników losowania",
+      "message": "Nie udało się wczytać tych wyników losowania. Spróbuj ponownie.",
+      "assignmentsMessage": "Nie udało się wczytać przydziałów dla tego losowania. Spróbuj ponownie.",
+      "noAssignments": "To losowanie nie ma jeszcze wyników. Spróbuj ponownie po wykonaniu losowania.",
+      "invalidRoute": "Link do wyników losowania jest niepełny lub nieprawidłowy.",
+      "accessDenied": "Nie masz uprawnień do wyświetlania tych wyników losowania."
+    },
     "finalizedTitle": "Losowanie sfinalizowane!"
   }
 }

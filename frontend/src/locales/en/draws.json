@@ -136,6 +136,14 @@
       "copyButton": "Copy",
       "csvButton": "CSV"
     },
+    "error": {
+      "title": "Unable to load draw results",
+      "message": "We couldn't load these draw results. Please try again.",
+      "assignmentsMessage": "We couldn't load the assignments for this draw. Please try again.",
+      "noAssignments": "This draw does not have results yet. Try again after the draw has been executed.",
+      "invalidRoute": "The draw results link is incomplete or invalid.",
+      "accessDenied": "You don't have permission to view these draw results."
+    },
     "finalizedTitle": "Draw Finalized!"
   }
 }

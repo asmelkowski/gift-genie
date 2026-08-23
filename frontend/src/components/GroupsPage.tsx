@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from './GroupsPage/PageHeader';
 import { GroupsToolbar } from './GroupsPage/GroupsToolbar';
@@ -16,7 +15,6 @@ import { AccessDeniedState } from '@/components/ui/AccessDeniedState';
 
 export function GroupsPage() {
   const { t } = useTranslation('groups');
-  const navigate = useNavigate();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { params, updateParams } = useGroupsParams();
   const { data, isLoading, error, refetch } = useGroupsQuery(params);
@@ -32,13 +30,6 @@ export function GroupsPage() {
   const handleDialogClose = useCallback(() => {
     setIsDialogOpen(false);
   }, []);
-
-  const handleGroupClick = useCallback(
-    (groupId: string) => {
-      navigate(`/groups/${groupId}`);
-    },
-    [navigate]
-  );
 
   const handleSearchChange = useCallback(
     (value: string) => {
@@ -134,7 +125,7 @@ export function GroupsPage() {
         </div>
       ) : (
         <>
-          <GroupsGrid groups={groups} onGroupClick={handleGroupClick} />
+          <GroupsGrid groups={groups} />
           {meta && <PaginationControls meta={meta} onPageChange={handlePageChange} />}
         </>
       )}

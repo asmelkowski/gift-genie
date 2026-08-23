@@ -69,5 +69,16 @@
   "home": {
     "welcome": "Witaj w domu!",
     "description": "To jest przykładowa strona główna po zalogowaniu."
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Nie znaleziono strony",
+    "description": "Strona, której szukasz, nie istnieje lub mogła zostać przeniesiona.",
+    "backToGroups": "Wróć do grup"
+  },
+  "routeError": {
+    "title": "Coś poszło nie tak",
+    "description": "Nie udało się wczytać tej strony. Odśwież ją i spróbuj ponownie.",
+    "reload": "Odśwież stronę"
   }
 }

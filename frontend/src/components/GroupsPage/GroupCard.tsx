@@ -1,5 +1,6 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import type { components } from '@/types/schema';
 
@@ -7,14 +8,10 @@ type GroupSummary = components['schemas']['GroupSummary'];
 
 interface GroupCardProps {
   group: GroupSummary;
-  onClick: (groupId: string) => void;
 }
 
-export function GroupCard({ group, onClick }: GroupCardProps) {
+export function GroupCard({ group }: GroupCardProps) {
   const { t, i18n } = useTranslation('groups');
-  const handleClick = useCallback(() => {
-    onClick(group.id);
-  }, [group.id, onClick]);
 
   const formattedDate = useMemo(() => {
     return new Intl.DateTimeFormat(i18n.language, {
@@ -29,17 +26,19 @@ export function GroupCard({ group, onClick }: GroupCardProps) {
     : t('card.noHistoricalExclusions');
 
   return (
-    <Card
-      onClick={handleClick}
-      className="cursor-pointer hover:shadow-xl hover:-translate-y-1 hover:border-primary/30 transition-all duration-300"
+    <Link
+      to={`/groups/${group.id}`}
+      className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      <CardHeader className="pb-3">
-        <h3 className="font-semibold text-lg truncate">{group.name}</h3>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        <p className="text-sm text-gray-500">{t('card.created', { date: formattedDate })}</p>
-        <p className="text-sm text-gray-600">{exclusionsLabel}</p>
-      </CardContent>
-    </Card>
+      <Card className="h-full cursor-pointer hover:shadow-xl hover:-translate-y-1 hover:border-primary/30 transition-all duration-300">
+        <CardHeader className="pb-3">
+          <h3 className="font-semibold text-lg truncate">{group.name}</h3>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <p className="text-sm text-gray-500">{t('card.created', { date: formattedDate })}</p>
+          <p className="text-sm text-gray-600">{exclusionsLabel}</p>
+        </CardContent>
+      </Card>
+    </Link>
   );
 }

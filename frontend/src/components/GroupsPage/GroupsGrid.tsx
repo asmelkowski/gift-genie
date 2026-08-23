@@ -5,14 +5,13 @@ type GroupSummary = components['schemas']['GroupSummary'];
 
 interface GroupsGridProps {
   groups: GroupSummary[];
-  onGroupClick: (groupId: string) => void;
 }
 
-export function GroupsGrid({ groups, onGroupClick }: GroupsGridProps) {
+export function GroupsGrid({ groups }: GroupsGridProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {groups.map(group => (
-        <GroupCard key={group.id} group={group} onClick={onGroupClick} />
+        <GroupCard key={group.id} group={group} />
       ))}
     </div>
   );

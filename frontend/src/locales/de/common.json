@@ -69,5 +69,16 @@
   "home": {
     "welcome": "Willkommen zu Hause!",
     "description": "Dies ist eine Dummy-Homepage nach dem Login."
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Seite nicht gefunden",
+    "description": "Die gesuchte Seite existiert nicht oder wurde möglicherweise verschoben.",
+    "backToGroups": "Zurück zu den Gruppen"
+  },
+  "routeError": {
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Diese Seite konnte nicht geladen werden. Laden Sie sie neu und versuchen Sie es noch einmal.",
+    "reload": "Seite neu laden"
   }
 }

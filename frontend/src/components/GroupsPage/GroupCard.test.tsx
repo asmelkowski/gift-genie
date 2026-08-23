@@ -1,13 +1,13 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { GroupCard } from './GroupCard';
 import type { components } from '@/types/schema';
 
 type GroupSummary = components['schemas']['GroupSummary'];
 
 describe('GroupCard', () => {
-  const mockOnClick = vi.fn();
-
   const createMockGroup = (overrides?: Partial<GroupSummary>): GroupSummary => ({
     id: 'group-1',
     name: 'Test Group',
@@ -17,72 +17,81 @@ describe('GroupCard', () => {
     ...overrides,
   });
 
-  it('renders group name', () => {
-    const group = createMockGroup({ name: 'Family Holiday Gift Exchange' });
+  const renderCard = (group: GroupSummary) =>
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route path="/" element={<GroupCard group={group} />} />
+          <Route path="/groups/:groupId" element={<h1>Group details</h1>} />
+        </Routes>
+      </MemoryRouter>
+    );
 
-    render(<GroupCard group={group} onClick={mockOnClick} />);
+  it('renders group details', () => {
+    renderCard(
+      createMockGroup({
+        name: 'Family Holiday Gift Exchange',
+        created_at: '2024-01-15T00:00:00Z',
+      })
+    );
 
     expect(screen.getByText('Family Holiday Gift Exchange')).toBeInTheDocument();
-  });
-
-  it('displays creation date in correct format', () => {
-    const group = createMockGroup({ created_at: '2024-01-15T00:00:00Z' });
-
-    render(<GroupCard group={group} onClick={mockOnClick} />);
-
     expect(screen.getByText(/Created.*Jan/)).toBeInTheDocument();
   });
 
   it('displays historical exclusion label when enabled with default lookback', () => {
-    const group = createMockGroup({
-      historical_exclusions_enabled: true,
-      historical_exclusions_lookback: 1,
-    });
-
-    render(<GroupCard group={group} onClick={mockOnClick} />);
+    renderCard(
+      createMockGroup({
+        historical_exclusions_enabled: true,
+        historical_exclusions_lookback: 1,
+      })
+    );
 
     expect(screen.getByText(/Historical exclusions: 1 draw/)).toBeInTheDocument();
   });
 
   it('displays historical exclusion label with plural draws when lookback > 1', () => {
-    const group = createMockGroup({
-      historical_exclusions_enabled: true,
-      historical_exclusions_lookback: 3,
-    });
-
-    render(<GroupCard group={group} onClick={mockOnClick} />);
+    renderCard(
+      createMockGroup({
+        historical_exclusions_enabled: true,
+        historical_exclusions_lookback: 3,
+      })
+    );
 
     expect(screen.getByText(/Historical exclusions: 3 draw/)).toBeInTheDocument();
   });
 
   it('displays no historical exclusions label when disabled', () => {
-    const group = createMockGroup({
-      historical_exclusions_enabled: false,
-    });
-
-    render(<GroupCard group={group} onClick={mockOnClick} />);
+    renderCard(
+      createMockGroup({
+        historical_exclusions_enabled: false,
+      })
+    );
 
     expect(screen.getByText('No historical exclusions')).toBeInTheDocument();
   });
 
-  it('calls onClick handler with group ID when card is clicked', async () => {
-    const { default: userEvent } = await import('@testing-library/user-event');
+  it('uses one semantic link and supports keyboard navigation', async () => {
     const user = userEvent.setup();
-    const group = createMockGroup({ id: 'group-123', name: 'Test Group' });
+    renderCard(createMockGroup({ id: 'group-123', name: 'Keyboard Group' }));
 
-    render(<GroupCard group={group} onClick={mockOnClick} />);
+    const link = screen.getByRole('link', { name: /Keyboard Group/ });
+    expect(link).toHaveAttribute('href', '/groups/group-123');
+    expect(link.querySelectorAll('a, button, input, select, textarea')).toHaveLength(0);
 
-    const card = screen.getByText('Test Group').closest('div[class*="cursor-pointer"]');
-    await user.click(card!);
+    await user.tab();
+    expect(link).toHaveFocus();
+    await user.keyboard('{Enter}');
 
-    expect(mockOnClick).toHaveBeenCalledWith('group-123');
+    expect(screen.getByRole('heading', { name: 'Group details' })).toBeInTheDocument();
   });
 
-  it('applies hover styling classes', () => {
-    const group = createMockGroup();
-    const { container } = render(<GroupCard group={group} onClick={mockOnClick} />);
+  it('applies hover and visible focus styling classes', () => {
+    renderCard(createMockGroup());
 
-    const card = container.querySelector('div[class*="cursor-pointer"]');
+    const link = screen.getByRole('link', { name: /Test Group/ });
+    const card = link.querySelector('[data-slot="card"]');
+    expect(link.className).toMatch(/focus-visible:ring-2/);
     expect(card?.className).toMatch(/hover:shadow-xl/);
     expect(card?.className).toMatch(/transition-all/);
   });

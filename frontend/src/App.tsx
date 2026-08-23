@@ -18,6 +18,8 @@ import { useAuthStore } from '@/hooks/useAuthStore';
 import api from '@/lib/api';
 import { AdminDashboard } from '@/pages/AdminDashboard';
 import { BootstrapContext } from '@/contexts/BootstrapContext';
+import { NotFoundPage } from '@/components/NotFoundPage';
+import { RouteErrorPage } from '@/components/RouteErrorPage';
 import './App.css';
 
 function Home() {
@@ -46,39 +48,48 @@ const router = createBrowserRouter([
         <AppLayout />
       </ProtectedRoute>
     ),
+    errorElement: <RouteErrorPage />,
     children: [
       {
-        path: 'groups',
-        element: <GroupsPage />,
-      },
-      {
-        path: 'groups/:groupId/draws',
-        element: <DrawsPage />,
-      },
-      {
-        path: 'groups/:groupId/draws/:drawId/results',
-        element: <DrawResultsPage />,
-      },
-      {
-        path: 'groups/:groupId/members',
-        element: <MembersPage />,
-      },
-      {
-        path: 'groups/:groupId/exclusions',
-        element: <ExclusionsPage />,
-      },
-      {
-        path: 'groups/:groupId',
-        element: <GroupDetails />,
-      },
-
-      {
-        path: 'admin',
-        element: (
-          <AdminRoute>
-            <AdminDashboard />
-          </AdminRoute>
-        ),
+        errorElement: <RouteErrorPage />,
+        children: [
+          {
+            path: 'groups',
+            element: <GroupsPage />,
+          },
+          {
+            path: 'groups/:groupId/draws',
+            element: <DrawsPage />,
+          },
+          {
+            path: 'groups/:groupId/draws/:drawId/results',
+            element: <DrawResultsPage />,
+          },
+          {
+            path: 'groups/:groupId/members',
+            element: <MembersPage />,
+          },
+          {
+            path: 'groups/:groupId/exclusions',
+            element: <ExclusionsPage />,
+          },
+          {
+            path: 'groups/:groupId',
+            element: <GroupDetails />,
+          },
+          {
+            path: 'admin',
+            element: (
+              <AdminRoute>
+                <AdminDashboard />
+              </AdminRoute>
+            ),
+          },
+          {
+            path: '*',
+            element: <NotFoundPage />,
+          },
+        ],
       },
     ],
   },

@@ -154,7 +154,7 @@ api.interceptors.response.use(
     // Handle server errors (5xx)
     else if (error.response?.status >= 500) {
       const errorMessage = `Server error (${error.response.status}). Please try again later.`;
-      toast.error(errorMessage);
+      toast.error(errorMessage, { id: `server-error-${error.response.status}` });
     }
     // Handle client errors (4xx except 401 which is handled above)
     else if (error.response?.status >= 400 && error.response?.status !== 401) {
