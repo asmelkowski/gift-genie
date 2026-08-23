@@ -8,6 +8,7 @@ from gift_genie.application.dto.delete_draw_command import DeleteDrawCommand
 from gift_genie.application.dto.execute_draw_command import ExecuteDrawCommand
 from gift_genie.application.dto.finalize_draw_command import FinalizeDrawCommand
 from gift_genie.application.dto.get_draw_query import GetDrawQuery
+from gift_genie.application.dto.list_assignments_query import ListAssignmentsQuery
 from gift_genie.application.dto.list_draws_query import ListDrawsQuery
 from gift_genie.application.dto.notify_draw_command import NotifyDrawCommand
 from gift_genie.application.errors import (
@@ -22,6 +23,7 @@ from gift_genie.application.use_cases.delete_draw import DeleteDrawUseCase
 from gift_genie.application.use_cases.execute_draw import ExecuteDrawUseCase
 from gift_genie.application.use_cases.finalize_draw import FinalizeDrawUseCase
 from gift_genie.application.use_cases.get_draw import GetDrawUseCase
+from gift_genie.application.use_cases.list_assignments import ListAssignmentsUseCase
 from gift_genie.application.use_cases.list_draws import ListDrawsUseCase
 from gift_genie.application.use_cases.notify_draw import NotifyDrawUseCase
 from gift_genie.domain.entities.assignment import Assignment
@@ -131,7 +133,7 @@ async def test_delete_draw_success():
         finalized_at=None,
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     # Execute use case
     use_case = DeleteDrawUseCase(
@@ -139,6 +141,7 @@ async def test_delete_draw_success():
         draw_repository=draw_repo,
     )
     command = DeleteDrawCommand(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
     )
@@ -153,13 +156,14 @@ async def test_delete_draw_not_found():
     group_repo = AsyncMock()
     draw_repo = AsyncMock()
 
-    draw_repo.get_by_id.return_value = None
+    draw_repo.get_by_group_and_id.return_value = None
 
     use_case = DeleteDrawUseCase(
         group_repository=group_repo,
         draw_repository=draw_repo,
     )
     command = DeleteDrawCommand(
+        group_id=str(uuid4()),
         draw_id=str(uuid4()),
         requesting_user_id=str(uuid4()),
     )
@@ -196,13 +200,14 @@ async def test_delete_draw_already_finalized():
         finalized_at=datetime.now(tz=UTC),
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     use_case = DeleteDrawUseCase(
         group_repository=group_repo,
         draw_repository=draw_repo,
     )
     command = DeleteDrawCommand(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
     )
@@ -246,7 +251,7 @@ async def test_execute_draw_success():
         finalized_at=None,
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     members = [
         Member(
@@ -307,6 +312,7 @@ async def test_execute_draw_success():
         draw_algorithm=draw_algorithm,
     )
     command = ExecuteDrawCommand(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
     )
@@ -351,7 +357,7 @@ async def test_execute_draw_insufficient_members():
         finalized_at=None,
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     # Only 2 members - insufficient
     members = [
@@ -384,6 +390,7 @@ async def test_execute_draw_insufficient_members():
         draw_algorithm=draw_algorithm,
     )
     command = ExecuteDrawCommand(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
     )
@@ -422,7 +429,7 @@ async def test_finalize_draw_success():
         finalized_at=None,
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     finalized_draw = Draw(
         id=draw_id,
@@ -444,6 +451,7 @@ async def test_finalize_draw_success():
         assignment_repository=assignment_repo,
     )
     command = FinalizeDrawCommand(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
     )
@@ -483,7 +491,7 @@ async def test_finalize_draw_already_finalized():
         finalized_at=datetime.now(tz=UTC),
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     assignment_repo = AsyncMock()
     assignment_repo.count_by_draw.return_value = 1
@@ -494,6 +502,7 @@ async def test_finalize_draw_already_finalized():
         assignment_repository=assignment_repo,
     )
     command = FinalizeDrawCommand(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
     )
@@ -533,7 +542,7 @@ async def test_get_draw_success():
         finalized_at=datetime.now(tz=UTC),
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     assignments = [
         Assignment(
@@ -553,6 +562,7 @@ async def test_get_draw_success():
         group_repository=group_repo,
     )
     query = GetDrawQuery(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
     )
@@ -658,7 +668,7 @@ async def test_notify_draw_success():
         finalized_at=datetime.now(tz=UTC),
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     members = [
         Member(
@@ -695,6 +705,7 @@ async def test_notify_draw_success():
         notification_service=notification_service,
     )
     command = NotifyDrawCommand(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
     )
@@ -703,3 +714,78 @@ async def test_notify_draw_success():
 
     notification_service.send_assignment_notification.assert_called_once()
     draw_repo.update.assert_called_once()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "operation",
+    ["read", "delete", "execute", "finalize", "notify", "list_assignments"],
+)
+async def test_detailed_draw_operations_reject_cross_group_without_side_effects(operation: str):
+    requested_group_id = str(uuid4())
+    draw_id = str(uuid4())
+    user_id = str(uuid4())
+
+    group_repo = AsyncMock()
+    draw_repo = AsyncMock()
+    member_repo = AsyncMock()
+    exclusion_repo = AsyncMock()
+    assignment_repo = AsyncMock()
+    notification_service = AsyncMock()
+    draw_algorithm = Mock()
+    draw_repo.get_by_group_and_id.return_value = None
+
+    if operation == "read":
+        use_case = GetDrawUseCase(draw_repository=draw_repo, group_repository=group_repo)
+        request = GetDrawQuery(requested_group_id, draw_id, user_id)
+    elif operation == "delete":
+        use_case = DeleteDrawUseCase(draw_repository=draw_repo, group_repository=group_repo)
+        request = DeleteDrawCommand(requested_group_id, draw_id, user_id)
+    elif operation == "execute":
+        use_case = ExecuteDrawUseCase(
+            group_repository=group_repo,
+            draw_repository=draw_repo,
+            member_repository=member_repo,
+            exclusion_repository=exclusion_repo,
+            assignment_repository=assignment_repo,
+            draw_algorithm=draw_algorithm,
+        )
+        request = ExecuteDrawCommand(requested_group_id, draw_id, user_id)
+    elif operation == "finalize":
+        use_case = FinalizeDrawUseCase(
+            draw_repository=draw_repo,
+            group_repository=group_repo,
+            assignment_repository=assignment_repo,
+        )
+        request = FinalizeDrawCommand(requested_group_id, draw_id, user_id)
+    elif operation == "notify":
+        use_case = NotifyDrawUseCase(
+            draw_repository=draw_repo,
+            group_repository=group_repo,
+            assignment_repository=assignment_repo,
+            member_repository=member_repo,
+            notification_service=notification_service,
+        )
+        request = NotifyDrawCommand(requested_group_id, draw_id, user_id)
+    else:
+        use_case = ListAssignmentsUseCase(
+            draw_repository=draw_repo,
+            group_repository=group_repo,
+            assignment_repository=assignment_repo,
+            member_repository=member_repo,
+        )
+        request = ListAssignmentsQuery(requested_group_id, draw_id, user_id, False)
+
+    with pytest.raises(DrawNotFoundError):
+        await use_case.execute(request)
+
+    draw_repo.get_by_group_and_id.assert_awaited_once_with(requested_group_id, draw_id)
+    group_repo.get_by_id.assert_not_awaited()
+    draw_repo.delete.assert_not_awaited()
+    draw_repo.update.assert_not_awaited()
+    assignment_repo.count_by_draw.assert_not_awaited()
+    assignment_repo.list_by_draw.assert_not_awaited()
+    assignment_repo.create_many.assert_not_awaited()
+    member_repo.list_by_group.assert_not_awaited()
+    member_repo.get_many_by_ids.assert_not_awaited()
+    notification_service.send_assignment_notification.assert_not_awaited()

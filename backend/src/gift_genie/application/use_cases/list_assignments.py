@@ -43,19 +43,14 @@ class ListAssignmentsUseCase:
             f"by user {query.requesting_user_id}, include_names={query.include_names}"
         )
 
-        # Fetch draw and verify existence
-        draw = await self.draw_repository.get_by_id(query.draw_id)
+        draw = await self.draw_repository.get_by_group_and_id(query.group_id, query.draw_id)
         if draw is None:
             logger.warning(f"Draw {query.draw_id} not found")
             raise DrawNotFoundError()
 
-        # Fetch parent group to verify authorization
-        group = await self.group_repository.get_by_id(draw.group_id)
-        if group is None:
-            logger.error(f"Group {draw.group_id} not found for draw {query.draw_id}")
+        if await self.group_repository.get_by_id(query.group_id) is None:
+            logger.error(f"Group {query.group_id} not found for draw {query.draw_id}")
             raise DrawNotFoundError()
-
-        # Authorization is now handled at presentation layer via require_permission (on draw_id)
 
         # Fetch all assignments for the draw
         assignments = await self.assignment_repository.list_by_draw(query.draw_id)

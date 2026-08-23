@@ -349,6 +349,7 @@ async def get_draw(
     use_case: Annotated[GetDrawUseCase, Depends(get_get_draw_use_case)],
 ) -> DrawResponse:
     query = GetDrawQuery(
+        group_id=str(group_id),
         draw_id=str(draw_id),
         requesting_user_id=current_user_id,
     )
@@ -377,6 +378,7 @@ async def delete_draw(
     use_case: Annotated[DeleteDrawUseCase, Depends(get_delete_draw_use_case)],
 ) -> Response:
     command = DeleteDrawCommand(
+        group_id=str(group_id),
         draw_id=str(draw_id),
         requesting_user_id=current_user_id,
     )
@@ -397,6 +399,7 @@ async def execute_draw(
     use_case: Annotated[ExecuteDrawUseCase, Depends(get_execute_draw_use_case)],
 ) -> ExecuteDrawResponse:
     command = ExecuteDrawCommand(
+        group_id=str(group_id),
         draw_id=str(draw_id),
         requesting_user_id=current_user_id,
         seed=payload.seed,
@@ -436,6 +439,7 @@ async def finalize_draw(
     use_case: Annotated[FinalizeDrawUseCase, Depends(get_finalize_draw_use_case)],
 ) -> DrawResponse:
     command = FinalizeDrawCommand(
+        group_id=str(group_id),
         draw_id=str(draw_id),
         requesting_user_id=current_user_id,
     )
@@ -466,6 +470,7 @@ async def notify_draw(
 ) -> NotifyDrawResponse:
     print(payload)
     command = NotifyDrawCommand(
+        group_id=str(group_id),
         draw_id=str(draw_id),
         requesting_user_id=current_user_id,
         resend=payload.resend,
@@ -489,6 +494,7 @@ async def list_assignments(
     use_case: Annotated[ListAssignmentsUseCase, Depends(get_list_assignments_use_case)],
 ) -> ListAssignmentsResponse:
     query = ListAssignmentsQuery(
+        group_id=str(group_id),
         draw_id=str(draw_id),
         requesting_user_id=current_user_id,
         include_names=(include == "names"),
