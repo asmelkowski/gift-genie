@@ -1,12 +1,12 @@
 """Test-only endpoints for E2E testing support.
 
-These endpoints are ONLY available in non-production environments and provide
-utilities for E2E tests to manage test data, such as:
+These endpoints are available only with an explicit configuration opt-in in an
+allowlisted local or test environment. They provide utilities for E2E tests such as:
 - Creating users with specific roles for testing permission scenarios
 - Deleting test data by pattern to clean up after tests
 
 All endpoints are prefixed with /api/v1/test/ and are protected by the
-TestGuardMiddleware which returns 404 in production.
+TestGuardMiddleware, which returns 404 unless the opt-in is effective.
 """
 
 from __future__ import annotations

@@ -34,8 +34,9 @@ resource "scaleway_container" "backend" {
   private_network_id = scaleway_vpc_private_network.main.id
 
   environment_variables = {
-    "ENV"   = var.env
-    "DEBUG" = "false"
+    "ENV"                   = var.env
+    "DEBUG"                 = "false"
+    "ENABLE_TEST_ENDPOINTS" = "false"
     # Fixed CORS: Allow custom domain and www subdomain
     # Note: Scaleway container domains are added dynamically via wildcard or explicit allow
     "CORS_ORIGINS" = var.custom_domain != null ? join(",", [

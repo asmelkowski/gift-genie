@@ -27,6 +27,7 @@ services:
     container_name: gift-genie-backend
     environment:
       ENV: dev
+      ENABLE_TEST_ENDPOINTS: "${ENABLE_TEST_ENDPOINTS:-false}"
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/gift_genie
       DATABASE_URL_SYNC: postgresql://postgres:postgres@postgres:5432/gift_genie
       DATABASE_SSL_REQUIRED: "false"

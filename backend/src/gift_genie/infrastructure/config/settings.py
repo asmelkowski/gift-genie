@@ -6,6 +6,9 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+_TEST_ENDPOINT_ENVIRONMENTS = frozenset({"dev", "e2e", "local", "test"})
+
+
 class Settings(BaseSettings):
     """Application settings - loaded from environment variables."""
 
@@ -17,6 +20,7 @@ class Settings(BaseSettings):
 
     # Environment
     ENV: str = "dev"
+    ENABLE_TEST_ENDPOINTS: bool = False
 
     # Application
     APP_NAME: str = "Gift Genie"
@@ -49,6 +53,15 @@ class Settings(BaseSettings):
     # Email (to be configured)
     EMAIL_ENABLED: bool = False
     EMAIL_FROM: str = ""
+
+    @property
+    def test_endpoints_enabled(self) -> bool:
+        """Allow test routes only after explicit flag and safe-environment configuration."""
+        return (
+            self.ENABLE_TEST_ENDPOINTS
+            and "ENV" in self.model_fields_set
+            and self.ENV in _TEST_ENDPOINT_ENVIRONMENTS
+        )
 
     @field_validator("CORS_ORIGINS", mode="after")
     @classmethod

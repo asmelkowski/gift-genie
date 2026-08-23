@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from gift_genie.infrastructure.config.settings import get_settings
+from gift_genie.infrastructure.config.settings import Settings, get_settings
 from gift_genie.infrastructure.database.session import close_db, get_async_session
 from gift_genie.infrastructure.database.repositories.permissions import (
     PermissionRepositorySqlAlchemy,
@@ -128,6 +128,21 @@ setup_exception_logging_middleware(app)
 # Setup exception handlers
 setup_exception_handlers(app)
 
+
+def setup_test_endpoint_routes(application: FastAPI, app_settings: Settings) -> None:
+    """Mount test-administration routes only for an explicitly enabled safe environment."""
+    if not app_settings.test_endpoints_enabled:
+        if app_settings.ENABLE_TEST_ENDPOINTS:
+            logger.error(
+                "Ignoring test endpoint opt-in for unsafe environment",
+                extra={"env": app_settings.ENV},
+            )
+        return
+
+    application.include_router(test_endpoints.router, prefix="/api/v1")
+    logger.warning("Test endpoints explicitly enabled", extra={"env": app_settings.ENV})
+
+
 # Include routers
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(admin.router, prefix="/api/v1")
@@ -135,13 +150,7 @@ app.include_router(groups.router, prefix="/api/v1")
 app.include_router(members.router, prefix="/api/v1")
 app.include_router(exclusions.router, prefix="/api/v1")
 app.include_router(draws.router, prefix="/api/v1")
-
-# Include test-only endpoints in non-production environments
-if settings.ENV != "production":
-    app.include_router(test_endpoints.router, prefix="/api/v1")
-    logger.warning(
-        "Test endpoints enabled in non-production environment", extra={"env": settings.ENV}
-    )
+setup_test_endpoint_routes(app, settings)
 
 
 class HealthResponse(BaseModel):
