@@ -1,13 +1,12 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { GroupsGrid } from './GroupsGrid';
 import type { components } from '@/types/schema';
 
 type GroupSummary = components['schemas']['GroupSummary'];
 
 describe('GroupsGrid', () => {
-  const mockOnGroupClick = vi.fn();
-
   const createMockGroup = (overrides?: Partial<GroupSummary>): GroupSummary => ({
     id: 'group-1',
     name: 'Test Group',
@@ -17,47 +16,45 @@ describe('GroupsGrid', () => {
     ...overrides,
   });
 
+  const renderGrid = (groups: GroupSummary[]) =>
+    render(
+      <MemoryRouter>
+        <GroupsGrid groups={groups} />
+      </MemoryRouter>
+    );
+
   it('renders empty state when no groups provided', () => {
-    const { container } = render(<GroupsGrid groups={[]} onGroupClick={mockOnGroupClick} />);
+    const { container } = renderGrid([]);
 
     const grid = container.querySelector('.grid');
     expect(grid?.children.length).toBe(0);
   });
 
-  it('renders multiple GroupCards when groups are provided', () => {
+  it('renders one link for each group', () => {
     const groups = [
       createMockGroup({ id: 'group-1', name: 'Group 1' }),
       createMockGroup({ id: 'group-2', name: 'Group 2' }),
       createMockGroup({ id: 'group-3', name: 'Group 3' }),
     ];
 
-    render(<GroupsGrid groups={groups} onGroupClick={mockOnGroupClick} />);
+    renderGrid(groups);
 
-    expect(screen.getByText('Group 1')).toBeInTheDocument();
-    expect(screen.getByText('Group 2')).toBeInTheDocument();
-    expect(screen.getByText('Group 3')).toBeInTheDocument();
-  });
-
-  it('passes onClick handler to each GroupCard', async () => {
-    const { default: userEvent } = await import('@testing-library/user-event');
-    const user = userEvent.setup();
-    const groups = [
-      createMockGroup({ id: 'group-1', name: 'Group 1' }),
-      createMockGroup({ id: 'group-2', name: 'Group 2' }),
-    ];
-
-    render(<GroupsGrid groups={groups} onGroupClick={mockOnGroupClick} />);
-
-    const group1Card = screen.getByText('Group 1').closest('div[class*="cursor-pointer"]');
-    await user.click(group1Card!);
-
-    expect(mockOnGroupClick).toHaveBeenCalledWith('group-1');
+    expect(screen.getByRole('link', { name: /Group 1/ })).toHaveAttribute(
+      'href',
+      '/groups/group-1'
+    );
+    expect(screen.getByRole('link', { name: /Group 2/ })).toHaveAttribute(
+      'href',
+      '/groups/group-2'
+    );
+    expect(screen.getByRole('link', { name: /Group 3/ })).toHaveAttribute(
+      'href',
+      '/groups/group-3'
+    );
   });
 
   it('renders correct CSS grid classes for responsive layout', () => {
-    const groups = [createMockGroup()];
-
-    const { container } = render(<GroupsGrid groups={groups} onGroupClick={mockOnGroupClick} />);
+    const { container } = renderGrid([createMockGroup()]);
 
     const gridContainer = container.querySelector('div[class*="grid"]');
     expect(gridContainer?.className).toMatch(/grid-cols-1/);
@@ -66,9 +63,10 @@ describe('GroupsGrid', () => {
   });
 
   it('applies correct gap between grid items', () => {
-    const groups = [createMockGroup({ id: 'group-1' }), createMockGroup({ id: 'group-2' })];
-
-    const { container } = render(<GroupsGrid groups={groups} onGroupClick={mockOnGroupClick} />);
+    const { container } = renderGrid([
+      createMockGroup({ id: 'group-1' }),
+      createMockGroup({ id: 'group-2' }),
+    ]);
 
     const gridContainer = container.querySelector('div[class*="grid"]');
     expect(gridContainer?.className).toMatch(/gap-4/);

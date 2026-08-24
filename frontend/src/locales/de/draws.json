@@ -136,6 +136,14 @@
       "copyButton": "Kopieren",
       "csvButton": "CSV"
     },
+    "error": {
+      "title": "Auslosungsergebnisse konnten nicht geladen werden",
+      "message": "Wir konnten diese Auslosungsergebnisse nicht laden. Bitte versuche es erneut.",
+      "assignmentsMessage": "Wir konnten die Zuordnungen für diese Auslosung nicht laden. Bitte versuche es erneut.",
+      "noAssignments": "Diese Auslosung hat noch keine Ergebnisse. Versuche es erneut, nachdem die Auslosung ausgeführt wurde.",
+      "invalidRoute": "Der Link zu den Auslosungsergebnissen ist unvollständig oder ungültig.",
+      "accessDenied": "Du hast keine Berechtigung, diese Auslosungsergebnisse anzuzeigen."
+    },
     "finalizedTitle": "Auslosung abgeschlossen!"
   }
 }

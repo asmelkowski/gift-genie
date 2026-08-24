@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useDrawQuery } from '@/hooks/useDrawQuery';
 import { useAssignmentsQuery } from '@/hooks/useAssignmentsQuery';
 import { useGroupDetailsQuery } from '@/hooks/useGroupDetailsQuery';
@@ -18,7 +18,6 @@ import LoadingState from '@/components/DrawsPage/LoadingState';
 export default function DrawResultsPage() {
   const { t } = useTranslation('draws');
   const { groupId, drawId } = useParams<{ groupId: string; drawId: string }>();
-  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<'giver_asc' | 'giver_desc' | 'receiver_asc' | 'receiver_desc'>(
     'giver_asc'
@@ -28,20 +27,19 @@ export default function DrawResultsPage() {
   const drawQuery = useDrawQuery(groupId || '', drawId || '');
   const assignmentsQuery = useAssignmentsQuery(groupId || '', drawId || '');
   const groupQuery = useGroupDetailsQuery(drawQuery.data?.group_id || '');
+  const { refetch: refetchDraw } = drawQuery;
+  const { refetch: refetchAssignments } = assignmentsQuery;
 
   useEffect(() => {
-    if (!drawQuery.isLoading && drawQuery.data) {
-      if (drawQuery.data.assignments_count === 0) {
-        navigate('/404');
-        return;
-      }
-
-      if (shouldShowConfetti(drawId || '')) {
-        setShowConfetti(true);
-        clearConfettiFlag(drawId || '');
-      }
+    if (
+      drawQuery.data &&
+      drawQuery.data.assignments_count > 0 &&
+      shouldShowConfetti(drawId || '')
+    ) {
+      setShowConfetti(true);
+      clearConfettiFlag(drawId || '');
     }
-  }, [drawQuery.data, drawQuery.isLoading, drawId, navigate]);
+  }, [drawQuery.data, drawId]);
 
   const filteredAndSortedAssignments = useMemo(() => {
     if (!assignmentsQuery.data?.data) return [];
@@ -70,16 +68,27 @@ export default function DrawResultsPage() {
     });
   }, [assignmentsQuery.data, search, sort]);
 
+  const handleConfettiDismiss = useCallback(() => {
+    setShowConfetti(false);
+  }, []);
+
+  const handleDrawRetry = useCallback(() => {
+    void refetchDraw();
+  }, [refetchDraw]);
+
+  const handleAssignmentsRetry = useCallback(() => {
+    void refetchAssignments();
+  }, [refetchAssignments]);
+
   if (!groupId || !drawId) {
-    navigate('/404');
-    return null;
+    return (
+      <div className="p-4 md:p-8 max-w-6xl mx-auto">
+        <ErrorState title={t('results.error.title')} error={t('results.error.invalidRoute')} />
+      </div>
+    );
   }
 
-  const handleConfettiDismiss = () => {
-    setShowConfetti(false);
-  };
-
-  if (drawQuery.isLoading || assignmentsQuery.isLoading) {
+  if (drawQuery.isLoading) {
     return (
       <div className="p-4 md:p-8 max-w-6xl mx-auto">
         <LoadingState />
@@ -88,13 +97,39 @@ export default function DrawResultsPage() {
   }
 
   if (drawQuery.isError || !drawQuery.data) {
-    navigate('/404');
-    return null;
+    return (
+      <div className="p-4 md:p-8 max-w-6xl mx-auto">
+        {isForbiddenError(drawQuery.error) ? (
+          <AccessDeniedState message={t('results.error.accessDenied')} onRetry={handleDrawRetry} />
+        ) : (
+          <ErrorState
+            title={t('results.error.title')}
+            error={t('results.error.message')}
+            onRetry={handleDrawRetry}
+          />
+        )}
+      </div>
+    );
   }
 
   if (drawQuery.data.assignments_count === 0) {
-    navigate('/404');
-    return null;
+    return (
+      <div className="p-4 md:p-8 max-w-6xl mx-auto">
+        <ErrorState
+          title={t('results.error.title')}
+          error={t('results.error.noAssignments')}
+          onRetry={handleDrawRetry}
+        />
+      </div>
+    );
+  }
+
+  if (assignmentsQuery.isLoading) {
+    return (
+      <div className="p-4 md:p-8 max-w-6xl mx-auto">
+        <LoadingState />
+      </div>
+    );
   }
 
   if (assignmentsQuery.isError) {
@@ -102,11 +137,15 @@ export default function DrawResultsPage() {
       <div className="p-4 md:p-8 max-w-6xl mx-auto">
         {isForbiddenError(assignmentsQuery.error) ? (
           <AccessDeniedState
-            message="You don't have permission to view these draw results."
-            onRetry={() => assignmentsQuery.refetch()}
+            message={t('results.error.accessDenied')}
+            onRetry={handleAssignmentsRetry}
           />
         ) : (
-          <ErrorState error="Failed to load assignments" />
+          <ErrorState
+            title={t('results.error.title')}
+            error={t('results.error.assignmentsMessage')}
+            onRetry={handleAssignmentsRetry}
+          />
         )}
       </div>
     );

@@ -69,5 +69,16 @@
   "home": {
     "welcome": "Welcome Home!",
     "description": "This is a dummy home page after login."
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or may have moved.",
+    "backToGroups": "Back to groups"
+  },
+  "routeError": {
+    "title": "Something went wrong",
+    "description": "We couldn't load this page. Reload it and try again.",
+    "reload": "Reload page"
   }
 }
