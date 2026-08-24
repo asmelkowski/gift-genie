@@ -265,6 +265,12 @@ class InMemoryDrawRepo(DrawRepository):
     async def get_by_id(self, draw_id: str) -> Optional[Draw]:
         return self.draws.get(draw_id)
 
+    async def get_by_group_and_id(self, group_id: str, draw_id: str) -> Optional[Draw]:
+        draw = self.draws.get(draw_id)
+        if draw and draw.group_id == group_id:
+            return draw
+        return None
+
     async def update(self, draw: Draw) -> Draw:
         self.draws[draw.id] = draw
         return draw

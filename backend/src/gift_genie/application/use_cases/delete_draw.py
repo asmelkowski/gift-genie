@@ -17,17 +17,12 @@ class DeleteDrawUseCase:
     group_repository: GroupRepository
 
     async def execute(self, command: DeleteDrawCommand) -> None:
-        # Fetch draw by ID
-        draw = await self.draw_repository.get_by_id(command.draw_id)
+        draw = await self.draw_repository.get_by_group_and_id(command.group_id, command.draw_id)
         if draw is None:
             raise DrawNotFoundError()
 
-        # Fetch parent group to verify authorization
-        group = await self.group_repository.get_by_id(draw.group_id)
-        if group is None:
+        if await self.group_repository.get_by_id(command.group_id) is None:
             raise DrawNotFoundError()
-
-        # Authorization is now handled at presentation layer via require_permission (on draw_id)
 
         # Validate draw can be deleted (must be pending)
         if not draw.can_be_deleted():

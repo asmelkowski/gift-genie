@@ -39,7 +39,7 @@ async def test_list_assignments_without_names_success():
         finalized_at=datetime.now(),
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     group = Group(
         id=group_id,
@@ -74,6 +74,7 @@ async def test_list_assignments_without_names_success():
 
     # Execute
     query = ListAssignmentsQuery(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
         include_names=False,
@@ -84,7 +85,7 @@ async def test_list_assignments_without_names_success():
     assert len(result) == 1
     assert isinstance(result[0], Assignment)
     assert result[0].id == assignments[0].id
-    draw_repo.get_by_id.assert_called_once_with(draw_id)
+    draw_repo.get_by_group_and_id.assert_called_once_with(group_id, draw_id)
     group_repo.get_by_id.assert_called_once_with(group_id)
     assignment_repo.list_by_draw.assert_called_once_with(draw_id)
     member_repo.get_many_by_ids.assert_not_called()
@@ -113,7 +114,7 @@ async def test_list_assignments_with_names_success():
         finalized_at=datetime.now(),
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     group = Group(
         id=group_id,
@@ -168,6 +169,7 @@ async def test_list_assignments_with_names_success():
 
     # Execute
     query = ListAssignmentsQuery(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
         include_names=True,
@@ -193,7 +195,7 @@ async def test_draw_not_found_raises_error():
     assignment_repo = AsyncMock()
     member_repo = AsyncMock()
 
-    draw_repo.get_by_id.return_value = None
+    draw_repo.get_by_group_and_id.return_value = None
 
     # Create use case
     use_case = ListAssignmentsUseCase(
@@ -205,6 +207,7 @@ async def test_draw_not_found_raises_error():
 
     # Execute
     query = ListAssignmentsQuery(
+        group_id=str(uuid4()),
         draw_id=str(uuid4()),
         requesting_user_id=str(uuid4()),
         include_names=False,
@@ -236,7 +239,7 @@ async def test_empty_assignments_list():
         finalized_at=datetime.now(),
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     group = Group(
         id=group_id,
@@ -261,6 +264,7 @@ async def test_empty_assignments_list():
 
     # Execute
     query = ListAssignmentsQuery(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
         include_names=False,
@@ -294,7 +298,7 @@ async def test_missing_member_name_is_none():
         finalized_at=datetime.now(),
         notification_sent_at=None,
     )
-    draw_repo.get_by_id.return_value = draw
+    draw_repo.get_by_group_and_id.return_value = draw
 
     group = Group(
         id=group_id,
@@ -342,6 +346,7 @@ async def test_missing_member_name_is_none():
 
     # Execute
     query = ListAssignmentsQuery(
+        group_id=group_id,
         draw_id=draw_id,
         requesting_user_id=user_id,
         include_names=True,

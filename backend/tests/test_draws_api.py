@@ -263,6 +263,84 @@ class SimpleDrawAlgorithm(DrawAlgorithm):
 
 
 @pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("method", "suffix", "payload"),
+    [
+        ("GET", "", None),
+        ("DELETE", "", None),
+        ("POST", "/execute", {}),
+        ("POST", "/finalize", {}),
+        ("POST", "/notify", {"resend": False}),
+        ("GET", "/assignments", None),
+    ],
+    ids=["read", "delete", "execute", "finalize", "notify", "list-assignments"],
+)
+async def test_detailed_draw_endpoints_reject_cross_group_without_mutation(
+    client: AsyncClient, method: str, suffix: str, payload: dict | None
+):
+    group_repo = InMemoryGroupRepo()
+    draw_repo = InMemoryDrawRepo()
+    member_repo = InMemoryMemberRepo()
+    exclusion_repo = InMemoryExclusionRepo()
+    assignment_repo = InMemoryAssignmentRepo()
+    notification_service = StubNotificationService()
+
+    app.dependency_overrides[groups_router.get_group_repository] = lambda: group_repo
+    app.dependency_overrides[draws_router.get_draw_repository] = lambda: draw_repo
+    app.dependency_overrides[draws_router.get_member_repository] = lambda: member_repo
+    app.dependency_overrides[draws_router.get_exclusion_repository] = lambda: exclusion_repo
+    app.dependency_overrides[draws_router.get_assignment_repository] = lambda: assignment_repo
+    app.dependency_overrides[draws_router.get_notification_service] = lambda: notification_service
+    app.dependency_overrides[draws_router.get_draw_algorithm] = lambda: SimpleDrawAlgorithm()
+    app.dependency_overrides[api_dependencies.get_current_user] = lambda: "admin-123"
+
+    now = datetime.now(UTC)
+    owning_group = Group(
+        id=str(uuid4()),
+        admin_user_id="admin-123",
+        name="Owning Group",
+        historical_exclusions_enabled=False,
+        historical_exclusions_lookback=0,
+        created_at=now,
+        updated_at=now,
+    )
+    requested_group = Group(
+        id=str(uuid4()),
+        admin_user_id="admin-123",
+        name="Requested Group",
+        historical_exclusions_enabled=False,
+        historical_exclusions_lookback=0,
+        created_at=now,
+        updated_at=now,
+    )
+    await group_repo.create(owning_group)
+    await group_repo.create(requested_group)
+
+    draw = Draw(
+        id=str(uuid4()),
+        group_id=owning_group.id,
+        status=DrawStatus.PENDING,
+        created_at=now,
+        finalized_at=None,
+        notification_sent_at=None,
+    )
+    await draw_repo.create(draw)
+
+    request_kwargs = {"json": payload} if payload is not None else {}
+    response = await client.request(
+        method,
+        f"/api/v1/groups/{requested_group.id}/draws/{draw.id}{suffix}",
+        **request_kwargs,
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": {"code": "draw_not_found", "message": "Draw not found"}}
+    assert draw_repo._draws == {draw.id: draw}
+    assert assignment_repo._assignments_by_draw == {}
+    assert notification_service.calls == []
+
+
+@pytest.mark.anyio
 async def test_list_draws_empty(client: AsyncClient):
     group_repo = InMemoryGroupRepo()
     draw_repo = InMemoryDrawRepo()
@@ -604,6 +682,10 @@ async def test_execute_finalize_notify_draw_flow(client: AsyncClient):
     exec_body = exec_resp.json()
     assert exec_body["draw"]["status"] == "pending"
     assert len(exec_body["assignments"]) == 3
+
+    assignments_resp = await client.get(f"/api/v1/groups/{group.id}/draws/{draw_id}/assignments")
+    assert assignments_resp.status_code == 200
+    assert assignments_resp.json()["meta"]["total"] == 3
 
     # Finalize draw
     fin_resp = await client.post(f"/api/v1/groups/{group.id}/draws/{draw_id}/finalize", json={})

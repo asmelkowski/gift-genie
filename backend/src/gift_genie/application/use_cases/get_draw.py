@@ -14,17 +14,11 @@ class GetDrawUseCase:
     group_repository: GroupRepository
 
     async def execute(self, query: GetDrawQuery) -> Draw:
-        # Fetch draw by ID
-        draw = await self.draw_repository.get_by_id(query.draw_id)
+        draw = await self.draw_repository.get_by_group_and_id(query.group_id, query.draw_id)
         if draw is None:
             raise DrawNotFoundError()
 
-        # Fetch parent group to verify authorization
-        group = await self.group_repository.get_by_id(draw.group_id)
-        if group is None:
-            # This shouldn't happen if DB is consistent, but handle it
+        if await self.group_repository.get_by_id(query.group_id) is None:
             raise DrawNotFoundError()
-
-        # Authorization is now handled at presentation layer via require_permission (on draw_id)
 
         return draw

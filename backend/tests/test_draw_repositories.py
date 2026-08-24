@@ -126,6 +126,20 @@ async def test_draw_get_by_group_and_id(session: AsyncSession):
 
 
 @pytest.mark.anyio
+async def test_draw_get_by_group_and_id_rejects_other_group(session: AsyncSession):
+    repo = DrawRepositorySqlAlchemy(session)
+
+    owning_group_id = str(uuid4())
+    draw = _make_draw(owning_group_id)
+    await repo.create(draw)
+
+    result = await repo.get_by_group_and_id(str(uuid4()), draw.id)
+
+    assert result is None
+    assert await repo.get_by_group_and_id(owning_group_id, draw.id) is not None
+
+
+@pytest.mark.anyio
 async def test_draw_list_by_group_basic(session: AsyncSession):
     repo = DrawRepositorySqlAlchemy(session)
 
