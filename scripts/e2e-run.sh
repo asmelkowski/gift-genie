@@ -74,6 +74,7 @@ docker run --name e2e-tests \
     --network gift-genie_gift-genie-e2e-network \
     -e CI=true \
     -e DEBUG=pw:api \
+    -e E2E_EXPECT_TEST_ENDPOINTS_ENABLED=true \
     -e VITE_API_BASE_URL=http://backend:8000/api/v1 \
     -v $(pwd)/frontend/test-results:/app/test-results \
     -v $(pwd)/frontend/playwright:/app/playwright \

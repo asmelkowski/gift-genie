@@ -441,7 +441,8 @@ jobs:
             --name backend \
             --network gift-genie-test \
             -p 8000:8000 \
-            -e ENV=dev \
+            -e ENV=e2e \
+            -e ENABLE_TEST_ENDPOINTS=true \
             -e DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/gift_genie_test \
             -e DATABASE_URL_SYNC=postgresql://postgres:postgres@postgres:5432/gift_genie_test \
             -e REDIS_URL=redis://redis:6379 \
@@ -522,6 +523,7 @@ jobs:
           docker run --name e2e-tests \
             --network gift-genie-test \
             -e CI=true \
+            -e E2E_EXPECT_TEST_ENDPOINTS_ENABLED=true \
             -v $(pwd)/test-results:/app/test-results \
             gift-genie-frontend:e2e \
             npx playwright test

@@ -1,58 +1,43 @@
-"""Test-only endpoint guard middleware.
+"""Defense-in-depth guard for test-administration endpoints.
 
-This middleware protects test endpoints by:
-- Checking if the request path starts with /api/v1/test/
-- Verifying that ENVIRONMENT is NOT "production"
-- Returning 404 if test endpoints are accessed in production
-- Logging a warning if test endpoints are used in non-production environments
+Requests are allowed only when test endpoints are explicitly enabled in an allowlisted
+local or test environment. All other configurations return 404.
 """
 
 from typing import Any, Awaitable, Callable
 
-from fastapi import Request, Response, HTTPException
+from fastapi import Request, Response
 from loguru import logger
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import JSONResponse
 
 from gift_genie.infrastructure.config.settings import get_settings
 
 
 class TestGuardMiddleware(BaseHTTPMiddleware):
-    """Middleware to protect test-only endpoints from production access."""
+    """Prevent access to test-only paths unless the route opt-in is effective."""
 
     async def dispatch(
         self, request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        """Check if this is a test endpoint and verify environment.
-
-        Args:
-            request: The incoming HTTP request
-            call_next: The next middleware/handler in the chain
-
-        Returns:
-            The response from the next handler, or 404 if test endpoint in production
-
-        Raises:
-            HTTPException: 404 if test endpoint is accessed in production
-        """
-        # Check if this is a test endpoint
+        """Return 404 for test paths unless the explicit opt-in is effective."""
         if request.url.path.startswith("/api/v1/test/"):
             settings = get_settings()
 
-            # Reject test endpoints in production
-            if settings.ENV == "production":
+            if not settings.test_endpoints_enabled:
                 logger.warning(
-                    "Test endpoint access attempt in production",
+                    "Blocked test endpoint access",
                     extra={
+                        "environment": settings.ENV,
                         "path": request.url.path,
                         "method": request.method,
                         "client_ip": request.client.host if request.client else "",
                     },
                 )
-                raise HTTPException(status_code=404, detail="Not Found")
+                return JSONResponse(status_code=404, content={"detail": "Not Found"})
 
-            # Log warning for test endpoints in non-production
             logger.warning(
-                "Test endpoint accessed in non-production environment",
+                "Test endpoint accessed with explicit opt-in",
                 extra={
                     "environment": settings.ENV,
                     "path": request.url.path,
@@ -60,7 +45,6 @@ class TestGuardMiddleware(BaseHTTPMiddleware):
                 },
             )
 
-        # Continue to the next handler
         return await call_next(request)
 
 

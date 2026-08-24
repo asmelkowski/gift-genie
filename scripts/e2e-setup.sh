@@ -113,12 +113,13 @@ docker run -d \
     --name gift-genie-backend-e2e \
     --network gift-genie_gift-genie-e2e-network \
     -p 8001:8000 \
+    -e ENV=e2e \
+    -e ENABLE_TEST_ENDPOINTS=true \
     -e DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/gift_genie_test \
     -e REDIS_URL=redis://redis:6379 \
     -e SECRET_KEY=test-secret-key-for-e2e \
     -e ALGORITHM=HS256 \
     -e ACCESS_TOKEN_EXPIRE_MINUTES=30 \
-    -e PROD=true \
     gift-genie-backend-e2e
 
 # Start frontend

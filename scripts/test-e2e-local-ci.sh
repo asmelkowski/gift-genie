@@ -325,6 +325,8 @@ docker run -d \
     --name backend \
     --network gift-genie-test \
     -p 8000:8000 \
+    -e ENV=e2e \
+    -e ENABLE_TEST_ENDPOINTS=true \
     -e DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/gift_genie_test \
     -e DATABASE_URL_SYNC=postgresql://postgres:postgres@postgres:5432/gift_genie_test \
     -e REDIS_URL=redis://redis:6379 \
@@ -499,6 +501,7 @@ if timeout "${E2E_TIMEOUT_MINUTES}m" docker run --name e2e-tests \
     --network gift-genie-test \
     -e CI=true \
     -e DEBUG=pw:api \
+    -e E2E_EXPECT_TEST_ENDPOINTS_ENABLED=true \
     -e VITE_API_BASE_URL=http://backend:8000/api/v1 \
     -v "$(pwd)/test-results:/app/test-results" \
     -v "$(pwd)/playwright:/app/playwright" \
